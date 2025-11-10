@@ -1,0 +1,17 @@
+Aave接口有Ipool和PoolAddressesProvider两种
+前者(Ipool)
+1.存款deposit(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)（
+            （资产地址，存入金额，谁存入，推荐人）最后一个为0则是无推荐人，允许第三方应用、聚合器（Aggregators）或开发者将自己的 推荐代码 嵌入到用户的交易中（例如存款或借款）。
+            在这里无需担心有人恶意填写地址存款借款，onBehalfOf一般都是msg.sender自己，除非onBehalfOf地址显性调用一个Aave的函数
+            Pool.borrowDelegation.approveDelegation(delegatee, amount, interestRateMode)在这里delegatee为被允许的第三方地址，amount为允许操作的最大资产
+2.借款borrowborrow(address asset, uint256 amount, uint256 interestRateMode, uint16 referralCode, address onBehalfOf)
+  这几个参数与存款参数类似，唯一出入是uint256 interestRateMode，这是选择Aave的利率，1为稳定利率，2为可变利率
+3.还款repay(address asset, uint256 amount, uint256 interestRateMode, address onBehalfOf)
+4.取款withdraw(address asset, uint256 amount, address to)
+  这里需要注意，Aave中有健康因子的存在，简单来讲就是取款后，拿来抵押的钱不够了，那么Aave会强制阻止这次取款
+
+后者(PoolAddressesProvider) 这个接口是 Aave V3 协议的入口点（Entry Point）和配置中心。
+它不是用来执行存款或借款等金融操作的，它的主要职责是：查找和提供协议中其他关键合约的最新地址。核心作用函数示例
+地址查询 getPool()	返回当前 Aave Pool 核心合约 的最新地址。
+        getPriceOracle()	返回协议使用的 价格预言机 合约地址。
+        getDataProvider()	返回 数据提供者 合约地址，用于查询用户的抵押率、健康因子等信息。
